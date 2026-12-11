@@ -5,11 +5,13 @@ import java.io.IOException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
-import ma.estk.livraison.service.AuthService;
 import ma.estk.livraison.domain.UtilisateurSession;
+import ma.estk.livraison.domain.ValidationException;
+import ma.estk.livraison.service.AuthService;
 import ma.estk.livraison.web.Commande;
-import ma.estk.livraison.web.Flash;
+import ma.estk.livraison.web.Param;
 import ma.estk.livraison.web.SessionKeys;
 
 public class Connecter implements Commande {
@@ -23,27 +25,19 @@ public class Connecter implements Commande {
     @Override
     public String executer(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-
-        String login = req.getParameter("login");
+        String login = Param.texte(req, "login");
         String motDePasse = req.getParameter("motDePasse");
-
-        if (login == null || motDePasse == null
-                || login.trim().isEmpty() || motDePasse.isEmpty()) {
-
-            Flash.setErreur(req, "Veuillez remplir tous les champs.");
+        try {
+            UtilisateurSession utilisateur = authService.authentifier(login, motDePasse);
+            HttpSession session = req.getSession();
+            req.changeSessionId();
+            session.setAttribute(SessionKeys.USER, utilisateur);
+            return utilisateur.isAdmin()
+                    ? "redirect:/app/tableau-bord"
+                    : "redirect:/app/colis";
+        } catch (ValidationException e) {
+            req.setAttribute("erreurs", e.erreurs());
             return "connexion";
         }
-
-        UtilisateurSession utilisateur =
-                authService.authentifier(login.trim(), motDePasse);
-
-        if (utilisateur == null) {
-            Flash.setErreur(req, "Login ou mot de passe incorrect.");
-            return "connexion";
-        }
-
-        req.getSession().setAttribute(SessionKeys.USER, utilisateur);
-
-        return "redirect:/app/tableau-bord";
     }
 }
