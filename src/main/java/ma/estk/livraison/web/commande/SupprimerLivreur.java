@@ -6,8 +6,11 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import ma.estk.livraison.domain.ValidationException;
 import ma.estk.livraison.service.LivreurService;
 import ma.estk.livraison.web.Commande;
+import ma.estk.livraison.web.Flash;
+import ma.estk.livraison.web.Param;
 
 public class SupprimerLivreur implements Commande {
 
@@ -20,7 +23,12 @@ public class SupprimerLivreur implements Commande {
     @Override
     public String executer(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-
+        try {
+            livreurService.supprimer(Param.identifiant(req, "id"));
+            Flash.set(req, "Livreur supprimé");
+        } catch (ValidationException e) {
+            Flash.setErreur(req, e.erreurs().get("_global"));
+        }
         return "redirect:/app/livreurs";
     }
 }
