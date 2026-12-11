@@ -23,12 +23,17 @@ public class ListerLivreurs implements Commande {
     @Override
     public String executer(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+
         LivreurForm saisie = new LivreurForm();
+
         if (Param.texte(req, "id") != null) {
-            saisie = Mappers.versForm(livreurService.trouver(Param.identifiant(req, "id")));
+            long id = Param.identifiant(req, "id");
+            saisie = Mappers.versForm(livreurService.trouver(id));
         }
+
         req.setAttribute("livreurs", livreurService.tous());
         req.setAttribute("saisie", saisie);
+
         return "livreur/liste";
     }
 }

@@ -23,12 +23,16 @@ public class SupprimerLivreur implements Commande {
     @Override
     public String executer(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+
+        long id = Param.identifiant(req, "id");
+
         try {
-            livreurService.supprimer(Param.identifiant(req, "id"));
-            Flash.set(req, "Livreur supprimé");
+            livreurService.supprimer(id);
+            Flash.set(req, "Livreur supprimé.");
         } catch (ValidationException e) {
             Flash.setErreur(req, e.erreurs().get("_global"));
         }
+
         return "redirect:/app/livreurs";
     }
 }
