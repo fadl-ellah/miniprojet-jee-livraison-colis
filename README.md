@@ -4,12 +4,6 @@ Application web de gestion de livraison de colis, réalisée en **JEE** (Servlet
 
 Mini-projet du module *JEE et Architecture MVC* : DUT Génie Informatique, option Réseaux (ILR), EST Khénifra, encadré par **Pr. Mouhcine Slimani**.
 
-## Équipe
-
-| Membre | GitHub |
-|--------|--------|
-| [Nom Prénom 1] | [@fadl-ellah](https://github.com/fadl-ellah) |
-| [Nom Prénom 2] | [@pseudo-github] |
 
 ## Présentation
 
